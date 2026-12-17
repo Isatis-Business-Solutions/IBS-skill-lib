@@ -18,7 +18,9 @@ release.
 | v1.1.0 | `ibs-schrijfstijl` | op `main`, nog niet getagd |
 | v1.2.0 | F3 `image-generator` | klaar, PR open |
 | v1.3.0 | F1 `ibs-stockbeeld` (inclusief verwijzing vanuit `ibs-huisstijl`) + F2 speelsheid in de huisstijl | klaar, PR open |
-| v1.4.0 | F6 point-cloud-landschap in `ibs-huisstijl`; F4 + F5 `ibs-stockbeeld`: hedendaags modern, één Y2K-object, het beeld draagt de hook, mensen en techniek mogen (niet verplicht), één gedurfde ingreep | testen, PR open |
+| v1.4.0 | F6 point-cloud-landschap in `ibs-huisstijl`; F4 + F5 `ibs-stockbeeld`: hedendaags modern, één Y2K-object, het beeld draagt de hook, mensen en techniek mogen (niet verplicht), één gedurfde ingreep | op `main` |
+| v1.5.0 | F7 divider met het IBS-merkteken in het midden; F10 `icm-architect` (overgenomen van Jake Van Clief); F11 aanbevolen bibliotheken voor AI-coding (Matt Pocock als IBS-standaard) | op `main` |
+| later | F8 `ibs-videomontage` + F9 `ibs-storyboard` | in bouw (`drafts/`), testen |
 
 Versienummers: nieuwe skill of nieuwe functie = minor (1.x.0), alleen reparaties = patch (1.1.x), iets dat
 bestaand gebruik breekt (bijv. een skill hernoemen) = major (2.0.0).
@@ -164,6 +166,131 @@ Eerder getest (3 runs, zonder login): de skill herkent dat er geen route is, leg
 noemt de benodigde netwerkdomeinen, installeert niets zonder akkoord en geeft een prompt (één run ook een
 placeholder). Nog niet getest: echt een beeld maken via Codex of de API.
 
+### F7. Divider met het merkteken
+
+**Status:** klaar (in `skills/ibs-huisstijl/`). **Release:** v1.5.0 (was gepland als patch v1.3.1).
+
+De signature-divider is een dunne dubbele lijn met het **IBS-merkteken** in het midden, niet langer een geel
+vierkantje. Aangepast in `SKILL.md`, de referenties voor HTML/presentaties en PowerPoint, en `preview/index.html`.
+Aanleiding: de video-signature van IBS (repo `nft_ai_bs_meme`), waar de divider ook de wipe-lijn is.
+
+### F8. Video monteren in de IBS-signature (`ibs-videomontage`)
+
+**Status:** testen (`drafts/ibs-videomontage/`). **Release:** nog niet gepland.
+
+Een skill die van bestaande beelden een **hele clip** monteert in de IBS-video-signature: de juiste assets
+kiezen, het verhaal vormen rond tension en release, de montage als `timeline.json` schrijven en renderen naar
+MP4. Ontstaan in de leer-workspace `nft_ai_bs_meme` (lessen 1–5, signature en bibliotheek v0.3).
+
+Besloten (eigenaar, 2026-10-19):
+- **Alleen monteren.** Video genereren en storyboarden worden aparte skills, later (eerst verder leren). Deze
+  skill houdt er rekening mee: een storyboard of shotlijst wordt gevolgd; zonder doet de skill een lichte
+  verhaalstap (`references/story.md`).
+- **Hele clip** als resultaat, geen losse assets.
+- Assets als kant-en-klare code (`engine/`) met regels wanneer wat (`references/assets.md`), zodat de agent niet
+  alles uit markdown hoeft op te bouwen.
+
+Opbouw:
+- `SKILL.md`: werkwijze (beelden bekijken → verhaal → assets → timeline → stills → render → opleveren).
+- `references/`: `signature.md`, `assets.md`, `story.md`, `timeline.md`, `rendering.md`.
+- `engine/`: de assets in code (fx, motion, double wipe, IBS-kit) + `timeline.js` + `render.html`.
+- `scripts/render.mjs`: ffmpeg + headless Chromium (playwright-core) → MP4 met geluid (bronaudio, SFX, muziek).
+- `assets/sfx/`: hit, whoosh, riser (zelf gesynthetiseerd). Poppins komt uit `ibs-huisstijl`.
+- `catalog/ibs-edit-library.html`: alle assets live, voor de gebruiker.
+
+Getest (2026-10-19), met eigen testbeelden van de eigenaar (die blijven buiten deze repo):
+- Handmatige render: clip van 18 s, 1080×1920, ~60 s rendertijd.
+- Headless skilltest, 3 runs, zelfde opdracht (teamdag, ~15 s, geen gesproken tekst): alle drie laden de skill
+  en de referenties, schrijven een geldige timeline en leveren een MP4 van ~15 s op, in 3,5–5 min. De opbouw is
+  stabiel: hook met korte B-roll-shots, wisselende looks en FX-flashes, riser en hook-caption; release met
+  double wipe, glass card en captions; outro met logo-assemble. Een run gebruikte een detectie-callout met een
+  speels label.
+- Gevonden en verbeterd: één run sloeg de stills-controle over (nu verplicht in `SKILL.md`); captions over de
+  double wipe (de gele kernwoorden vallen weg op het gele vlak; nu een controleregel); `role: "A"` op beeld
+  zonder spreker (nu een controleregel).
+- Nog niet getest: echte A-roll met spreker en captions op gesproken tekst, 16:9, muziek.
+
+Uitbreiding (2026-10-19, eigenaar: "goed om in deze video skills dit soort informatie altijd op te slaan"):
+- **Productielogboek** per project: `production.json` (brief, skelet, elke shot met prompt, takes en keuze) en
+  `LOG.md`, zodat een andere agent later één shot opnieuw kan genereren of één edit kan aanpassen
+  (`references/production.md`). Ook bedoeld als gedeeld formaat voor de latere storyboard- en videogeneratie-skills.
+- **Graphic shots** (`engine/ibs-graphics.js`): mail, puzzel → merkteken, badges, kenniskaart, flow, dark.
+  Voor uitleg-beats zonder beeld van het product. Optie `onTwos`.
+- **Feedback testmontage (kennisborging):** looks over elk shot maakten het beeld onleesbaar. Regel aangepast in
+  `story.md`, `assets.md` en `signature.md`. Bug opgelost: bij een double wipe naar een graphic shot werd het
+  vorige shot niet geladen (render.html).
+- **Graphic shots uitgebreid (2026-10-20):** `minigames`, `city` (stad als voortgang, gebouwen = kennis), `chat`
+  (kennisbank beantwoordt een vraag), naar aanleiding van de eigenaar: product moet duidelijk in beeld.
+- **Retro (2026-10-20):** `scripts/check.mjs` (regels van de signature, draait vóór elke render; stopt bij fouten),
+  `phase` per shot in de timeline, `grade: "golden"` (golden-hour-kleurcorrectie op footage), `scripts/intake.mjs`
+  (verhouding, lengte en warmte per take), `render.mjs --review` (groot frame per shot en per caption), atomaire
+  output (geen half geschreven MP4 bij twee renders), `scripts/frames.mjs` (stills voor het storyboard). Regel over
+  looks op één plek (`assets.md`).
+- **AI-orb (2026-10-21):** thinking-orbs 0.3.2 gebundeld als los script (`engine/vendor/thinking-orbs.js`, licentie
+  erbij). Graphic `orb` (AI als personage met states), overlay `orb` (glazen schijf, leesbaar op elk beeld), chat met
+  `thinking`. Getest in een render (stills + review).
+- **Animatic:** `scripts/placeholders.mjs` maakt placeholders voor shots die nog niet bestaan; `fallback` in de
+  timeline. Getest op een clip van 47 s (19 shots, 9 placeholders, 6 graphics): stills en MP4 renderen zonder fouten.
+
+### F9. Storyboard en shotlijst (`ibs-storyboard`)
+
+**Status:** in bouw (`drafts/ibs-storyboard/`). **Release:** nog niet gepland (samen met F8).
+
+Van idee naar een goedgekeurd videoplan: het verhaal uitvragen (grilling), het skelet kiezen vanuit het doel, per
+beat het beeld plannen (echt, gegenereerd, motion graphic), de prompts voor videogeneratie schrijven, en alles
+tonen als één storyboard-pagina (HTML) met per shot een beeld, die de gebruiker per shot goedkeurt.
+
+Besloten (eigenaar, 2026-10-20, na de retro op de kennisborging-test):
+- **Storyboard en shotlijst samen in één HTML-pagina**, met per shot een beeld: keyframe (image-generator) voor
+  gegenereerde shots, still uit de engine voor animaties, frame uit een take als die er is, anders een schets.
+  Doel: met meer zekerheid goedkeuren voordat er gegenereerd wordt.
+- **Eerst grillen:** zonder ingevulde brief (product, koper, gebruiker, doel, kern) geen shotlijst; `check.mjs` toetst.
+- **Pipeline:** storyboard → goedkeuring → videogeneratie → intake → montage. De videogeneratie-skill komt later en
+  wordt dan direct na goedkeuring aangeroepen; tot dan genereert de gebruiker zelf met de prompts uit het storyboard.
+- **`production.json` is de enige bron van waarheid** (schema 2, `references/production.md`); de montage-skill
+  verwijst ernaar.
+
+Opbouw: `SKILL.md` (8 stappen met eindcriteria), `references/` (brief, skeleton, image-plan, prompts, production),
+`scripts/check.mjs` (poort), `scripts/storyboard.mjs` (HTML). Gebruikt `ibs-videomontage/scripts/frames.mjs` voor
+stills.
+
+Getest (2026-10-20): `check.mjs` en `storyboard.mjs` op het kennisborging-project (17 shots, 1,3 MB, mobiel en
+desktop zonder horizontaal scrollen).
+- Headless skilltest (2026-10-20), 3 runs, zelfde opdracht (AI-beleidbrekers "Zelflerend", 45 s, geen eigen beeld,
+  niemand om vragen te beantwoorden): alle drie laden de skill, vullen de brief met aannames en zetten die bij de
+  open vragen (8–11), leveren een `production.json` zonder check-fouten en een `storyboard.html`; 2–5 min,
+  $0,30–0,57. Stabiele opbouw: 2 gegenereerde openingsshots (handen, geen gezichten) → één woord splitst in vier
+  → vier release-graphics, één per betekenis → de beleidsvraag → CTA. Skeletkeuze wisselt (piramide, PAS, ABT).
+- Bevindingen en aanpassingen: run 3 maakte geen stills en bekeek de pagina niet → `storyboard.mjs` maakt de stills
+  nu zelf, stap 7 heeft een eindcriterium (screenshot, elke kaart klopt). Lege first/last-frame-regels weg.
+  Open: elke run vroeg 3–5 nieuwe graphics (`type: new`) voor uitleg-clips → generieke uitleg-graphics nodig
+  (begrippenkaart, lagen, vergelijking). Geen image-model in de testomgeving, dus keyframes zijn schetsen.
+
+### F10. ICM-werkplekken ontwerpen (`icm-architect`)
+
+**Status:** klaar (`skills/icm-architect/`). **Release:** v1.5.0.
+
+De skill van Jake Van Clief ([RinDig/icm-architect](https://github.com/RinDig/icm-architect), MIT) overgenomen,
+ongewijzigd, met bronvermelding in `SOURCES.md` en zijn licentie in de skillmap. Overnemen in plaats van linken,
+omdat upstream weinig wordt bijgewerkt (eigenaar). Algemene skill, dus zonder `ibs-`.
+
+### F11. Aanbevolen bibliotheken voor AI-coding
+
+**Status:** klaar. **Release:** v1.5.0.
+
+De marketplace `ibs` bevat naast `ibs-skills` twee plugins die rechtstreeks uit de repo van de maker komen
+(dus altijd actueel, niets gekopieerd):
+- **`mattpocock-skills`**: de IBS-standaard voor AI-coding (`url`-bron naar `mattpocock/skills`).
+- **`pstack`** van Lauren Tan (poteto): alternatief om van te lenen (`git-subdir`-bron naar `cursor/plugins`).
+
+Spec Kit (`github/spec-kit`) staat alleen als link in de README: het is een CLI, geen plugin.
+
+Getest (2026-12-17): `claude plugin validate .` slaagt; in Claude Code 2.1.352 en Codex 0.178.0 installeren alle
+drie de plugins vanuit de marketplace (Codex leest `.claude-plugin/marketplace.json` en de `url`- en
+`git-subdir`-bronnen). Nog niet getest: de Claude-app (Plugins → Add marketplace).
+
+De README zegt nu: kopieer de link, plak hem in je AI en laat de plugin installeren. Geen release of zip nodig.
+
 ## Ontwikkeling (onder de motorkap)
 
 Geen eigen release; gaat mee in de eerstvolgende release.
@@ -175,7 +302,7 @@ Geen eigen release; gaat mee in de eerstvolgende release.
 
 | # | Feature | Vraag | Antwoord |
 |---|---|---|---|
-| 1 | Releases | Zullen we v1.0.0 en v1.1.0 alsnog taggen, zodat collega's een downloadbare release hebben? | |
+| 1 | Releases | Zullen we v1.0.0 en v1.1.0 alsnog taggen, zodat collega's een downloadbare release hebben? | Niet nodig: installeren gaat als plugin via de repolink (2026-12-17). |
 | 2 | F3 | Echte test: sta je `chatgpt.com` en `auth.openai.com` toe in de netwerkinstellingen van deze omgeving en log je één keer in? | Ja: domeinen toegestaan, ingelogd via browser en terugplakken. Werkt. |
 
 ## Besluitenlog
@@ -198,4 +325,14 @@ Geen eigen release; gaat mee in de eerstvolgende release.
 | 2026-11-17 | `ibs-stockbeeld` (F5): het beeld draagt de hook; sector bij een use case, anders de wereld van de lezer; mensen welkom, niet verplicht; techniek ondersteunt en neemt nooit de overhand, het Y2K-object draagt de interactie mens-machine; één gedurfde ingreep mag; "rust" wordt "emotie met professionaliteit". Vervangt "geen mensen" en "geen schermen of techniek" uit v1.3.0. Gaat mee in v1.4.0. |
 | 2026-11-03 | `ibs-stockbeeld` (F4): hedendaags modern als basis; de toekomst van gisteren wordt één Y2K-object (eind jaren 80 en jaren 90) dat bij het onderwerp past; één moderne hoofdpersoon mag als de boodschap dat vraagt; apparaten worden in de skill niet genoemd. Vervangt de jaren-70/80-hint van 2026-10-03. Eigenaar: "die moet zo blijven". |
 | 2026-10-03 | Instructies: woorden goed definiëren, geen voorbeeldlijsten (bijv. geen lijst van sectoren). |
+| 2026-10-19 | Nieuwe skill `ibs-videomontage` (F8): alleen monteren, hele clip; genereren en storyboard later als aparte skills. |
+| 2026-10-21 | AI (gen-AI tool, assistent, agent) wordt in beeld altijd de thinking-orbs-orb in IBS-geel (MIT, gebundeld in `ibs-videomontage/engine/vendor/`): graphic `orb`, overlay `orb` in een glazen schijf, `thinking` in de chat; ook in `ibs-huisstijl` (software-web) voor AI-states. |
+| 2026-10-20 | Nieuwe skill `ibs-storyboard` (F9): storyboard + shotlijst in één HTML met beelden, goedkeuring per shot; daarna (later) videogeneratie. Retro-verbeteringen in F8. |
+| 2026-10-20 | Eerst een grilling-sessie als het verhaal nog niet helder is (product, kijker, gebruiker, doel), pas dan monteren. Tension en release moeten voelbaar verschillen; leestijd voor captions en graphics (eigenaar na testmontage v3). |
+| 2026-10-19 | Footage blijft leesbaar: looks zijn accenten (FX-flash, detect-kader), standaard `look: none`, shots met verhaal 1,5–3 s (eigenaar na testmontage: "ik zie vrijwel nooit het daadwerkelijke video element"). |
+| 2026-10-19 | `ibs-videomontage` houdt per project een productielogboek bij (`production.json` + `LOG.md`); graphic shots en animatic erbij. |
+| 2026-10-19 | Divider: dubbele lijn met het IBS-merkteken in het midden, nooit een los vierkantje (eigenaar). Gaat mee in v1.5.0 (F7). |
 | 2026-10-03 | Speelsheid in de huisstijl: merkteken als terugkerend detail en als geometrisch herhaalpatroon met verloop van IBS-geel naar amber, kleine animaties; geen tweede accentkleur. |
+| 2026-12-17 | Alles van PR #5 naar `main` (divider wordt F7 in v1.5.0; videomontage en storyboard blijven in `drafts/` als F8 en F9). De draft van `teach` (branch `teach-spanish-learning`) komt niet in deze repo. |
+| 2026-12-17 | AI-coding: Matt Pocock is de IBS-standaard; zijn skills en pstack worden gelinkt in de marketplace, niet gekopieerd. Spec Kit als link. `icm-architect` van Jake Van Clief wordt wel overgenomen, met bronvermelding. |
+| 2026-12-17 | Installeren gaat overal via de repolink als plugin-marketplace (Claude-app, Claude Code, Codex); geen release of zip nodig. |

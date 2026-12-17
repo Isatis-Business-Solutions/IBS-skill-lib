@@ -22,6 +22,7 @@ brand-source/     original brand files the assets were made from
 drafts/<skill>/   skills still being tested; not published (see drafts/README.md)
 docs/             background for maintainers per skill (not shipped with the skill)
 SPEC.md           features, open questions, decisions, releases
+SOURCES.md        skills from other makers: copied (with credit) or linked in the marketplace
 .claude/skills/   internal skills for working in this repo (not published)
 ```
 
@@ -41,6 +42,9 @@ SPEC.md           features, open questions, decisions, releases
   fallback for when the other skill is not installed.
 - **Colours and fonts** live in one place: `skills/ibs-huisstijl/assets/tokens/`. If you change a value,
   change it there and in the table in `SKILL.md`, and check contrast (WCAG AA ≥ 4.5:1 for text).
+- **Skills from other makers:** link them in `.claude-plugin/marketplace.json` (`url` or `git-subdir`
+  source, which Claude and Codex both read) when the maker keeps them current; copy them into `skills/` only
+  when upstream is quiet. Either way credit the maker in `SOURCES.md` and keep their license.
 - **New skills start in `drafts/`.** Only `skills/` is published (npx skills, plugin, release zips). Move a
   skill to `skills/` once the owner has tested and approved it.
 
