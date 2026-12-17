@@ -1,9 +1,10 @@
 {
   "name": "ibs-skills",
-  "version": "1.4.0",
-  "description": "Skills used at IBS – Isatis Business Solutions: house style, writing style and tone of voice, stock images in IBS style, and image generation with your own ChatGPT subscription.",
+  "version": "1.5.0",
+  "description": "Skills used at IBS – Isatis Business Solutions: house style, writing style and tone of voice, stock images in IBS style, image generation with your own ChatGPT subscription, and ICM workspace design for agents.",
   "author": {
     "name": "IBS – Isatis Business Solutions"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
 }
