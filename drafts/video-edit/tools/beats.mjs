@@ -13,6 +13,7 @@ for (const b of P.board.beats) {
   if (next !== null && b.words[0] !== next) errors.push(`${b.id}: starts at word ${b.words[0]}, expected ${next} (beats must cover every word once, in order)`);
   if (next === null && b.words[0] !== 0) errors.push(`${b.id}: the first beat must start at word 0`);
   next = b.words[1] + 1;
+  if (b.kind === 'graphic' && !Array.isArray(b.wording)) errors.push(`${b.id}: wording is missing; list the exact text on screen ([] for none)`);
   if (!['footage', 'graphic'].includes(b.kind)) errors.push(`${b.id}: kind must be "footage" or "graphic"`);
   if (!b.visual) errors.push(`${b.id}: visual is empty; say what the viewer sees`);
   if (b.kind === 'graphic' && !fs.existsSync(P.p('beats', b.id, 'index.html'))) warn.push(`${b.id}: not built yet (beats/${b.id}/index.html)`);

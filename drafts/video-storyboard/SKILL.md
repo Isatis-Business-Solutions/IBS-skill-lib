@@ -18,12 +18,14 @@ Stills are cheap, frames are not: this is where the user steers the look. Render
 3. **Write `projects/<name>/beats.json`:**
    ```json
    {"beats": [
-     {"id": "hook", "words": [0, 21], "kind": "footage", "visual": "Speaker full frame"},
-     {"id": "problem", "words": [22, 61], "kind": "graphic", "visual": "Speaker right; left three stacked files that slide in on 'mail', 'chat' and 'drive'"}
+     {"id": "hook", "title": "The promise", "words": [0, 21], "kind": "footage", "visual": "Speaker full frame"},
+     {"id": "problem", "title": "Files everywhere", "words": [22, 61], "kind": "graphic", "visual": "Speaker right; left three stacked files that slide in on 'mail', 'chat' and 'drive'",
+      "wording": ["mail", "chat", "drive"]}
    ]}
    ```
    `words` are the first and last word number. Together the beats cover every word once, in order, also the words that
-   are cut now. `visual` says what the viewer sees and what moves on which word. Ids: lowercase, digits, hyphens.
+   are cut now. `visual` says what the viewer sees and what moves on which word. `wording` is the exact text on screen (`[]` for none),
+   so the user can correct spelling now. Ids: lowercase, digits, hyphens.
 4. **Style once.** Put colours, fonts and logos in `shared/style.css` and use it in the boards and later in the beats.
 5. **Draw a board per graphic beat:** `storyboard/<id>.html`, one full frame at project size, the state at its fullest
    moment. A second state only when it differs much: `<id>--2.html`. Use `<id>.frame.jpg` (made by the next command) for the

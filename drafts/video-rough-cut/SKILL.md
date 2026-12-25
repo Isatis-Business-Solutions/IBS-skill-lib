@@ -21,10 +21,11 @@ Needs a workspace with an ingested project (`tools/`, `projects/<name>/source.mp
    the right `start`, `end`, `words` and `text`. Cut between words, not in them. Never cut something that changes what the
    speaker means; when in doubt keep it and mention it.
 4. **Check.** `node tools/cut.mjs projects/<name>`, then `words.mjs` without `--all`: it must read as fluent speech.
+   `cut.mjs` compares every cut with the sound itself and names edges that fall in a word; move those.
    Transcribers often leave filler sounds out, so tell the user to listen for them. Check lip sync on a few frames
    if picture and sound were recorded apart.
 5. **Hand over.** Open the player and tell the user what to do: listen through, drag the yellow edges to give or take
-   air, press cut or keep per sentence, leave notes, approve. Say how long it was and is, and which takes you chose.
+   air, split at the playhead (S) or pull an edge to it (Q start, W end), press cut or keep per sentence, leave notes, approve. Say how long it was and is, and which takes you chose.
 6. **Meanwhile** start on `video-storyboard`; it hangs on words, so trims do not break it.
 
 Done when `node tools/approve.mjs projects/<name>` says `roughcut approved`.

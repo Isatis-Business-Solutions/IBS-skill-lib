@@ -20,7 +20,7 @@ Needs `edit approved`. Self-made synthetic effects sound cheap: use real recordi
    `word`, `nth` (which time it is said), `offset` in seconds and `music` are optional; without `word` the cue is at the start of
    the beat. `gain` in dB.
    - A sound belongs to something the viewer sees happen. Same kind of event, same sound.
-   - Fewer than you think: not every movement, and never two at once.
+   - Fewer than you think: not every movement, never two at once, at most about 8 per 30 seconds.
    - The voice always wins: effects around -14 dB, music around -26 dB.
 4. **Mix.** `node tools/mix.mjs projects/<name>` puts it in the preview. You cannot hear it; say so, and let the user judge in the Sound
    tab: play, switch cues off, leave notes. After every change mix again before asking for approval.

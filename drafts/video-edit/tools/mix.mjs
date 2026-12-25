@@ -18,6 +18,7 @@ export async function mix(P, video, out, { audioOnly = false, loudness } = {}) {
   const sound = readJson(P.p('sound.json'), { cues: [] }), all = cueTimes(P), dur = P.total / P.fps;
   all.filter((c) => c.problem && c.enabled !== false).forEach((c) => console.log(`note   sound ${c.id}: ${c.problem}, skipped`));
   const cues = all.filter((c) => !c.problem && c.enabled !== false);
+  for (const c of cues) { const n = cues.filter((x) => x.time >= c.time && x.time < c.time + 30).length; if (n > 8) { console.log(`note   ${n} sounds in the 30 seconds after ${c.id}; more than about 8 gets tiring`); break; } }
   const inp = ['-i', P.p('build/cut.wav')], g = ['[0:a]aformat=channel_layouts=stereo[voice]'], mixIn = ['[voice]'];
   cues.forEach((c, i) => {
     inp.push('-i', inWorkspace(c.file));

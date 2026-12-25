@@ -72,7 +72,7 @@ const el = (t, a = {}, ...c) => {
   e.append(...c.filter((x) => x != null)); return e;
 };
 const TABS = [['roughcut', 'Rough cut'], ['storyboard', 'Storyboard'], ['edit', 'Edit'], ['sound', 'Sound']];
-let S, tab, tick = null, zoom = 60, undo = [], drafts = {}, saving = null;
+let S, tab, tick = null, zoom = 60, undo = [], drafts = {}, saving = null, keys = {};
 
 const say = (t, err) => { $('#msg').textContent = t; $('#msg').className = err ? 'err' : ''; };
 async function post(action, v) {
@@ -119,7 +119,7 @@ const noteList = (f, seek) => S.notes.filter(f).map((n) => el('div', { class: 'n
   el('button', { 'aria-label': 'Delete note', onclick: async () => { await post('deleteNote', { id: n.id }); draw(); } }, '×')));
 
 function draw() {
-  tick = null; tabs();
+  tick = null; keys = {}; tabs();
   const old = $('video'), pos = old?.dataset.tab === tab ? old.currentTime : 0;
   $('#main').replaceChildren(...{ roughcut: rough, storyboard: board, edit: () => edit('edit'), sound: () => edit('sound') }[tab]());
   const v = $('video'); if (v) { v.dataset.tab = tab; if (pos) v.currentTime = pos; }
@@ -129,6 +129,7 @@ document.addEventListener('keydown', (e) => {
   const v = $('video'); if (!v || /TEXTAREA|INPUT/.test(e.target.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); e.target.blur?.(); toggle(v); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); v.currentTime += (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 1 / S.cfg.fps); }
+  else if (!e.ctrlKey && !e.metaKey && !e.altKey && keys[e.key.toLowerCase()]) keys[e.key.toLowerCase()]();
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z' && tab === 'roughcut' && undo.length) { e.preventDefault(); S.cut.segments = JSON.parse(undo.pop()); saveCut().then(draw); }
 });
 requestAnimationFrame(function loop() { tick?.(); requestAnimationFrame(loop); });
@@ -181,6 +182,22 @@ function rough() {
     track.append(ui.get(s).box); list.append(row);
   });
   track.append(head);
+  // Split at the playhead, or pull an edge to it (keys S, Q, W).
+  const here = () => segs.find((s) => s.keep && v.currentTime > s.start + 0.05 && v.currentTime < s.end - 0.05);
+  const atHead = (what) => {
+    const s = here(), t = v.currentTime; if (!s) return say('Put the playhead inside a kept piece first', true);
+    if (what === 'split') {
+      const [a, b] = s.words; let k = a; while (k <= b && S.words[k][1] < t) k++; // first word after the playhead
+      if (k === a || k > b) return say('There are no words on one side; drag the edge instead', true);
+      let n = 2; while (segs.some((x) => x.id === `${s.id}-${n}`)) n++;
+      const text = (x, y) => S.words.slice(x, y + 1).map((w) => w[0]).join(' ');
+      remember(); segs.splice(segs.indexOf(s) + 1, 0, { ...s, id: `${s.id}-${n}`, start: t, words: [k, b], text: text(k, b) });
+      Object.assign(s, { end: t, words: [a, k - 1], text: text(a, k - 1) });
+      saveCut().then(draw, () => {}); return;
+    }
+    remember(); if (what === 'start') s.start = t; else s.end = t; pick(s); later();
+  };
+  keys = { s: () => atHead('split'), q: () => atHead('start'), w: () => atHead('end') };
   track.onpointerdown = (e) => { const t = (e.clientX - track.getBoundingClientRect().left) / zoom; v.currentTime = t; const s = segs.find((x) => t >= x.start && t <= x.end); if (s) pick(s); };
   const wave = () => {
     const w = cv.width = scroll.clientWidth, c = cv.getContext('2d'), x0 = scroll.scrollLeft; c.fillStyle = '#8a8577';
@@ -203,7 +220,7 @@ function rough() {
   const slider = el('input', { type: 'range', min: 10, max: 300, value: zoom, 'aria-label': 'Zoom', oninput: () => {
     zoom = +slider.value; track.style.width = dur * zoom + 'px'; segs.forEach(place); scroll.scrollLeft = v.currentTime * zoom - scroll.clientWidth / 2; wave(); } });
   return [el('div', { class: 'stage' }, el('div', { class: 'view' }, v), list), scroll,
-    el('div', { class: 'bar' }, el('button', { onclick: () => toggle(v) }, '▶ / ❚❚'), clock, total, slider, noteBox('roughcut', () => ({ time: v.currentTime }), 'r'), approveButton('roughcut')),
+    el('div', { class: 'bar' }, el('button', { onclick: () => toggle(v) }, '▶ / ❚❚'), clock, total, slider, el('button', { onclick: () => atHead('split'), title: 'Split at the playhead (S). Q: start here, W: end here. Ctrl+Z: undo' }, 'Split'), noteBox('roughcut', () => ({ time: v.currentTime }), 'r'), approveButton('roughcut')),
     el('div', { style: 'max-height:120px;overflow:auto;padding:0 12px' }, ...noteList((n) => n.stage === 'roughcut', (t) => { v.currentTime = t; }))];
 }
 
@@ -212,9 +229,9 @@ function board() {
   if (!S.beats?.length) return [empty('No storyboard yet. Claude writes it from your words.')];
   const enlarge = (e) => { $('#big img').src = e.target.src; $('#big').showModal(); };
   return [el('div', { class: 'cards' }, ...S.beats.map((b, i) => el('section', { class: 'card' },
-    el('div', {}, el('b', {}, `${i + 1}. ${b.id}`), el('span', { class: 'k' }, `  ${tc(b.start)} · ${b.duration.toFixed(1)}s · ${b.kind}`)),
+    el('div', {}, el('b', {}, `${i + 1}. ${b.title || b.id}`), el('span', { class: 'k' }, `  ${tc(b.start)} · ${b.duration.toFixed(1)}s · ${b.kind}`)),
     el('div', { class: 'stills' }, ...b.stills.map((f) => el('img', { src: '/storyboard/' + f, alt: `Still of ${b.id}`, loading: 'lazy', onclick: enlarge }))),
-    el('div', {}, b.visual), el('div', { class: 'k' }, `“${b.text}”`),
+    el('div', { class: 'k' }, `“${b.text}”`), el('div', {}, b.visual), b.wording?.length ? el('div', {}, el('span', { class: 'k' }, 'Text on screen: '), b.wording.map((w) => `“${w}”`).join(' · ')) : null,
     ...noteList((n) => n.stage === 'storyboard' && n.beat === b.id), noteBox('storyboard', () => ({ beat: b.id }), 's' + b.id)))),
   el('div', { class: 'bar' }, el('span', { class: 'k' }, `${S.beats.length} beats, ${tc(S.total)}${S.dropped.length ? ` · cut away: ${S.dropped.join(', ')}` : ''}`), el('span', { class: 'sp' }), approveButton('storyboard'))];
 }

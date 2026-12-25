@@ -2,10 +2,11 @@
 
 Achtergrond voor beheerders; hoort niet bij de skills zelf.
 
-**Bron:** Chase AI, [video over monteren met Claude Code](https://www.youtube.com/watch?v=EYzW3slyG24), ruim 20 minuten.
-**Basis van deze analyse:** het volledige automatische transcript en de beschrijving (2026-12-25). De beelden zelf zijn nog
-niet bekeken: het videobestand was nog niet te downloaden. Hoe zijn player en storyboard er precies uitzien, is dus afgeleid
-uit wat hij erover vertelt. **Nog doen zodra het bestand er is:** de schermbeelden bekijken en dit document aanvullen.
+**Bron:** Chase AI, [The #1 Claude Video Editing Workflow Just Dropped](https://www.youtube.com/watch?v=EYzW3slyG24), 20:15.
+**Basis van deze analyse:** het volledige automatische transcript, de beschrijving en ongeveer 35 schermbeelden rond de
+prompts, players en voorbeelden (2026-12-25). Het geluid zelf is niet beluisterd.
+**Origineel bestand:** 4K (VP9) met het originele geluid (Opus), 871.478.434 bytes, SHA-256
+`20558730d751d70a851babbeb79761ffe65679b73113739a467fbd51f9187931`. Hoort in een privérepo van de eigenaar, niet hier.
 
 ## De kern
 
@@ -26,6 +27,23 @@ volledige nieuwe render. Daarom losse stappen, waarin je elke keuze maakt op het
 | 16:28 | 6. Eindrender | Laat Claude eerst de hardware bekijken, anders rendert hij soms op de processor terwijl er een snelle videokaart is | `video-render`, `final.mjs --probe` |
 | 17:41 | Template | Sla een geslaagde stijl op als template en verbeter die na elke video. Meerdere hooks op één romp geven snel varianten | `video-template` |
 
+## Wat alleen op het scherm te zien is
+
+- **De startopdracht** dekt stap 1 tot en met 3 in één keer. Extra ten opzichte van wat hij zegt: controleer eerst of er echt
+  geluid op de opname staat, haal ook mislukte takes weg, en toets elke knip aan het geluid en niet alleen aan het
+  transcript. Bij ons: controle in `ingest.mjs` en `cut.mjs`.
+- **De rough-cut-player** toont de golfvorm per clip met de woorden eronder, en kan splitsen, verwijderen, ongedaan maken en met
+  een toets trimmen op de afspeelkop. Bovenin staat hoeveel randen zijn verschoven. Bij ons ook, op de teller na.
+- **Het storyboard** geeft per beat een titel, tijd, twee stills en drie regels: wat je zegt, wat er in beeld is en de exacte
+  schermtekst. Dat laatste is bij ons `wording`.
+- **De montageplayer** heeft naast de beats een kolom met notities (met still), controles, rondes en geluid. Notities bij een
+  oudere versie worden zo gemarkeerd. Rondes en stills bij notities hebben wij niet.
+- **De geluidskeuze** kent ja, misschien en nee, met uitleg en golfvorm per geluid. Zijn opdracht begrenst het op ongeveer 8
+  geluiden per 30 seconden; bij ons waarschuwt `mix.mjs` daarboven.
+- **Rendertijd:** 4K van een lange video ging bij hem van ongeveer 34 naar 8,7 minuten door losse stukken en de videokaart. Hij
+  rendert de 4K-stukken alvast op de achtergrond tijdens de review. Dat doen wij nog niet; goede volgende stap.
+- **Templates** heeft hij in minstens tien stijlen, met een nieuwe versie na elke ronde notities.
+
 ## Wat we toevoegen of anders doen
 
 - **Beats, animaties en geluiden hangen aan woorden, niet aan seconden.** Hij noemt het als wens in zijn opdracht; bij ons
@@ -33,7 +51,7 @@ volledige nieuwe render. Daarom losse stappen, waarin je elke keuze maakt op het
 - **Goedkeuring hoort bij de inhoud.** Verandert de inhoud, dan vervalt de goedkeuring. De render weigert zonder goedkeuring.
 - **Hele frames.** Beeld en geluid worden op het frame geknipt, zodat losse clips niet uit de pas lopen.
 - **De player is van onszelf.** Zijn player, skill en templates verkoopt hij via zijn community; daar hebben we niets van gebruikt.
-- **Earshot wordt niet meegeleverd.** De skill laat eerst de licentie controleren.
+- **Earshot wordt niet meegeleverd.** Volgens het scherm in de video is de licentie MIT; de skill laat dat eerst controleren.
 - **Niet overgenomen:** dezelfde video in andere kleuren plaatsen om het filter voor dubbele content van Instagram te
   omzeilen. Dat past niet bij een zakelijk account. Varianten met een andere hook kunnen wel.
 

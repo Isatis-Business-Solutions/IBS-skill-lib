@@ -31,7 +31,15 @@ export async function makeCut(P) {
   writeJson(P.p('build/cut.json'), { key, frames: total });
   return total;
 }
+// A cut edge that falls in loud sound probably cuts a word: compare with the level of speech in this recording.
+export function riskyEdges(P) {
+  const peaks = readJson(P.p('build/peaks.json'), []), loud = peaks.filter((x) => x > 5).sort((a, b) => a - b);
+  const limit = (loud[loud.length >> 1] || 100) * 0.5, dur = peaks.length / 100;
+  const level = (t) => Math.max(0, ...peaks.slice(Math.max(0, Math.round(t * 100) - 2), Math.round(t * 100) + 2));
+  return P.cut.segments.filter((s) => s.keep).flatMap((s) => [['start', s.start], ['end', s.end]].filter(([, t]) => t > 0.03 && t < dur - 0.03 && level(t) > limit).map(([side, t]) => ({ s, side, t })));
+}
 if (import.meta.filename === process.argv[1]) {
   const P = load(args().pos[0]); const n = await makeCut(P);
   console.log(`build/cut.mp4: ${tc(n / P.fps)}, ${P.segs.length} segments`);
+  for (const r of riskyEdges(P)) console.log(`note   ${r.s.id} ${r.side} at ${tc(r.t)} falls in sound, maybe in a word: "${r.side === 'start' ? r.s.text.slice(0, 40) : r.s.text.slice(-40)}"`);
 }

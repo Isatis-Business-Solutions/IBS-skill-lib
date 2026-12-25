@@ -27,7 +27,7 @@ Written from scratch; no code or text of the maker is included.
 
 | Skills | Maker | Source |
 |---|---|---|
-| `video-edit`, `video-rough-cut`, `video-storyboard`, `video-beats`, `video-sound`, `video-render`, `video-template` (drafts) | Chase AI (Chase Hannegan) | [YouTube video on editing with Claude Code](https://www.youtube.com/watch?v=EYzW3slyG24); analysis in `docs/video-edit.md` |
+| `video-edit`, `video-rough-cut`, `video-storyboard`, `video-beats`, `video-sound`, `video-render`, `video-template` (drafts) | Chase AI (Chase Hannegan) | [The #1 Claude Video Editing Workflow Just Dropped](https://www.youtube.com/watch?v=EYzW3slyG24); analysis in `docs/video-edit.md` |
 
 These skills install tools of others: [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), GSAP (its own
 no-charge licence), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), Playwright and FFmpeg.

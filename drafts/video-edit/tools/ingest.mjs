@@ -56,6 +56,7 @@ const pcm = await new Promise((ok) => { const chunks = []; fs.createReadStream(p
 const peaks = []; const step = 480 * 4;
 for (let i = 0; i + step <= pcm.length; i += step) { let m = 0; for (let j = i; j < i + step; j += 16) m = Math.max(m, Math.abs(pcm.readInt16LE(j))); peaks.push(Math.round(m / 327.67)); }
 writeJson(p('build/peaks.json'), peaks);
+if (Math.max(0, ...peaks) < 3) die('the recording has no audible sound; was the right microphone on? Pass it with --audio');
 const dur = (await probe(p('source.mp4'))).duration;
 writeJson(p('project.json'), { ...readJson(p('project.json'), {}), name: path.basename(root), files, ...(opt.audio ? { audio: opt.audio, offset } : {}),
   width: W, height: H, fps, duration: dur });

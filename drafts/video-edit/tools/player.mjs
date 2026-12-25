@@ -26,7 +26,7 @@ function state() {
     library: readJson(LIBRARY, {}), sounds: listSounds() };
   if (has('transcript.json') && has('cut.json')) {
     const L = load(P.root), d = P.p('storyboard'), files = fs.existsSync(d) ? fs.readdirSync(d) : [];
-    Object.assign(s, { cut: L.cut, dropped: L.dropped, total: L.total / L.fps, cues: cueTimes(L), music: readJson(P.p('sound.json'), {}).music });
+    Object.assign(s, { cut: L.cut, words: L.transcript.words.map((w) => [w.w, (w.s + w.e) / 2]), dropped: L.dropped, total: L.total / L.fps, cues: cueTimes(L), music: readJson(P.p('sound.json'), {}).music });
     s.problem = s.preview ? { edit: previewProblem(P, 'edit'), sound: previewProblem(P, 'sound') } : {};
     s.beats = L.beats.map((b) => {
       const boards = files.filter((f) => isBoard(f, b.id, '.png')).sort();
@@ -39,15 +39,19 @@ function state() {
 
 const bad = (m) => Object.assign(new Error(m), { code: 400 });
 const actions = {
-  cut(v) { // only trims and on/off come from the page
+  cut(v) { // trims, splits and on/off come from the page
     const cut = readJson(P.p('cut.json')), max = readJson(P.p('project.json')).duration;
-    const by = new Map(v.segments.map((s) => [s.id, s]));
+    const { words } = readJson(P.p('transcript.json')), ids = new Set(), old = new Map(cut.segments.map((s) => [s.id, s]));
     let end = 0;
-    for (const s of cut.segments) {
-      const n = by.get(s.id);
-      if (!n || !(n.start >= 0) || !(n.end <= max + 0.05) || !(n.end > n.start)) throw bad(`segment ${s.id} is not valid`);
-      Object.assign(s, { start: +n.start.toFixed(3), end: +n.end.toFixed(3), keep: !!n.keep });
-    }
+    cut.segments = v.segments.map((n) => {
+      const ok = /^[\w-]{1,40}$/.test(n.id) && !ids.has(n.id) && n.start >= 0 && n.end <= max + 0.05 && n.end > n.start &&
+        Array.isArray(n.words) && n.words.length === 2 && n.words.every((i) => Number.isInteger(i) && i >= 0 && i < words.length);
+      if (!ok) throw bad(`segment ${String(n.id).slice(0, 40)} is not valid`);
+      ids.add(n.id);
+      const reason = old.get(n.id)?.reason;
+      return { id: n.id, start: +n.start.toFixed(3), end: +n.end.toFixed(3), keep: !!n.keep, ...(reason ? { reason } : {}), words: n.words,
+        text: words.slice(n.words[0], n.words[1] + 1).map((w) => w.w).join(' ') };
+    });
     for (const s of cut.segments.filter((x) => x.keep)) {
       if (s.start < end - 0.002) throw bad(`${s.id} overlaps the segment before it`);
       end = s.end;

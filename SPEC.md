@@ -296,8 +296,8 @@ De README zegt nu: kopieer de link, plak hem in je AI en laat de plugin installe
 
 **Status:** in bouw (`drafts/video-*`), verkenning op een losse branch. **Release:** nog niet gepland.
 
-Van ruwe opname van een spreker naar een afgewerkte video, nagebouwd naar de workflow uit de video "Claude Code
-video editing" van Chase AI. Analyse, bron en wat we anders doen: `docs/video-edit.md`.
+Van ruwe opname van een spreker naar een afgewerkte video, nagebouwd naar de workflow uit de video "The #1 Claude Video
+Editing Workflow Just Dropped" van Chase AI. Analyse, bron en wat we anders doen: `docs/video-edit.md`.
 
 Besloten (eigenaar, 2026-12-25):
 - **Los van F8 en F9** (`ibs-videomontage`, `ibs-storyboard`); misschien later samenvoegen.
@@ -313,6 +313,7 @@ Getest (2026-12-25), met een gemaakte testopname (testbeeld en pieptonen op beke
 - Losse microfoon gesynchroniseerd (0,4 s verschil goed gevonden).
 - Eén beat gewijzigd: alleen die beat rendert. Een trim in beat 1: alleen beat 1 rendert, de animatie in beat 2 blijft op het woord.
 - Player in de browser: trimmen, notities, goedkeuren, geluiden kiezen, afspelen over de knippen heen.
+- Splitsen en trimmen op de afspeelkop, ongedaan maken; waarschuwing bij een knip midden in klank en bij een stille opname.
 - Goedkeuring vervalt na een wijziging; een verouderde preview kan niet worden goedgekeurd.
 
 Nog niet getest: `transcribe.py` (het spraakmodel is in de cloudomgeving niet te downloaden), een echte opname met een
