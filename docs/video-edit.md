@@ -6,7 +6,19 @@ Achtergrond voor beheerders; hoort niet bij de skills zelf.
 **Basis van deze analyse:** het volledige automatische transcript, de beschrijving en ongeveer 35 schermbeelden rond de
 prompts, players en voorbeelden (2026-12-25). Het geluid zelf is niet beluisterd.
 **Origineel bestand:** 4K (VP9) met het originele geluid (Opus), 871.478.434 bytes, SHA-256
-`20558730d751d70a851babbeb79761ffe65679b73113739a467fbd51f9187931`. Hoort in een privérepo van de eigenaar, niet hier.
+`20558730d751d70a851babbeb79761ffe65679b73113739a467fbd51f9187931`. Hoort niet in deze openbare repo.
+
+**Waar het staat (2026-12-25):** voorlopig op de Drive van de eigenaar, in drie opeenvolgende delen. Geknipt zonder opnieuw te
+coderen, dus zonder kwaliteitsverlies; elk deel speelt los af.
+
+| Deel | Ongeveer | Bytes | SHA-256 |
+|---|---|---|---|
+| `chase-ai-4k-deel0.mkv` | 0:00 tot 9:21 | 379.213.071 | `1ca9b297d0573a7979b7baba40e61eecb084aaf7527993b38d3902e1cf1ea414` |
+| `chase-ai-4k-deel1.mkv` | 9:21 tot 18:43 | 389.754.414 | `e9bab0641b395a12ee53e26da6bc01cdf5c939cb79019f2134b4a80ecb628191` |
+| `chase-ai-4k-deel2.mkv` | 18:43 tot 20:15 | 102.512.237 | `9102b601ac08c5ac1fa74137d50620540d8a29bb85c6d42d736f95608f010941` |
+
+Weer één bestand maken: zet in `delen.txt` per deel een regel `file 'chase-ai-4k-deel0.mkv'` (en 1 en 2), en draai
+`ffmpeg -f concat -i delen.txt -c copy video.mkv`. De video is dan gelijk, maar de SHA-256 van het geheel wijkt af van het origineel.
 
 ## De kern
 
