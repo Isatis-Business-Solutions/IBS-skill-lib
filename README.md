@@ -42,9 +42,14 @@ rechtstreeks uit de repo van de makers, dus ze zijn altijd actueel.
 |---|---|---|
 | **`mattpocock-skills`** (IBS-standaard) | [Matt Pocock](https://github.com/mattpocock/skills) | Skills voor echt engineeringwerk en productiviteit: `grilling`, `teach`, `to-spec`, `to-tickets`, `tdd`, `code-review`, `domain-modeling` en meer. Begin hier. |
 | `pstack` | [Lauren Tan (poteto)](https://github.com/cursor/plugins/tree/main/pstack) | Strenge engineering-workflows (`poteto-mode`, verificatie, review). Een alternatief om van te lenen. |
+| `claudex-loop` (**Council**) | [Chase AI](https://github.com/chaseai-yt/council) | Laat Claude, Codex en Gemini met elkaar overleggen: een second opinion, een discussie, werk uitbesteden of een onafhankelijke review. `claudex-loop` is de oude naam; je gebruikt `/claudex-loop:council`. |
 
 Installeren gaat net als hierboven, bijvoorbeeld `/plugin install mattpocock-skills@ibs` of
 `codex plugin add mattpocock-skills@ibs`.
+
+**Council** heeft Python 3.10+ nodig en gebruikt de AI-tools waarop je zelf bent ingelogd (Claude Code, Codex, of Gemini via
+Antigravity); met twee of meer heb je er het meest aan. Vraag bijvoorbeeld: "vraag Codex om een second opinion op dit plan".
+De andere AI kan je project lezen, dus gebruik het bij klantwerk alleen met tools die daarvoor zijn goedgekeurd.
 
 Ook goed om van te lenen: [Spec Kit](https://github.com/github/spec-kit) van GitHub, voor spec-driven
 development (een eigen CLI, geen plugin).
@@ -75,8 +80,8 @@ marketplace everywhere:
 - **Codex:** `codex plugin marketplace add Isatis-Business-Solutions/IBS-skill-lib`, then `codex plugin add ibs-skills@ibs`
 - **Other agents:** `npx skills@latest add Isatis-Business-Solutions/IBS-skill-lib`
 
-The `ibs` marketplace also lists the AI-coding libraries we recommend: `mattpocock-skills` (the IBS default)
-and `pstack` by Lauren Tan, installed straight from their makers' repositories. See also
+The `ibs` marketplace also lists the AI-coding libraries we recommend: `mattpocock-skills` (the IBS default),
+`pstack` by Lauren Tan and Council by Chase AI (`claudex-loop`), installed straight from their makers' repositories. See also
 [Spec Kit](https://github.com/github/spec-kit). `icm-architect` is by Jake Van Clief (MIT), see `SOURCES.md`.
 
 Then ask for anything "in IBS style": software, web pages, HTML slides, e-mails, Word, PowerPoint, PDF or

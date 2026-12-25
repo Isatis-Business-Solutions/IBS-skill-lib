@@ -23,6 +23,13 @@
       "description": "Alternative for AI coding: pstack by Lauren Tan (poteto), rigorous engineering workflows (poteto-mode, verification, review). Maintained in cursor/plugins (MIT).",
       "category": "engineering",
       "homepage": "https://github.com/cursor/plugins/tree/main/pstack"
+    },
+    {
+      "name": "claudex-loop",
+      "source": { "source": "url", "url": "https://github.com/chaseai-yt/council.git" },
+      "description": "Council by Chase AI (plugin name: claudex-loop): let Claude, Codex and Gemini consult each other, from a second opinion or discussion to a build hand-off and an independent review. Maintained by Chase AI (MIT); installed straight from his repository, so always current.",
+      "category": "engineering",
+      "homepage": "https://github.com/chaseai-yt/council"
     }
   ]
 }

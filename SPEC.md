@@ -291,6 +291,16 @@ drie de plugins vanuit de marketplace (Codex leest `.claude-plugin/marketplace.j
 
 De README zegt nu: kopieer de link, plak hem in je AI en laat de plugin installeren. Geen release of zip nodig.
 
+### F13. Council van Chase AI in de marketplace
+
+**Status:** klaar. **Release:** geen nieuwe versie van `ibs-skills`; de marketplace leest `main`.
+
+Council laat Claude, Codex en Gemini elkaar raadplegen en reviewen. Gelinkt met een `url`-bron naar `chaseai-yt/council`, net als
+`mattpocock-skills`, dus altijd actueel. De naam `claudex-loop` is die van de maker (de oude naam van Council).
+
+Getest (2026-12-25): `claude plugin validate .` slaagt; de plugin (3.0.0) installeert in Claude Code via onze marketplace. Nog niet
+getest: installeren in Codex en de Claude-app, en een echt overleg tussen twee AI's.
+
 ## Ontwikkeling (onder de motorkap)
 
 Geen eigen release; gaat mee in de eerstvolgende release.
@@ -336,3 +346,4 @@ Geen eigen release; gaat mee in de eerstvolgende release.
 | 2026-12-17 | Alles van PR #5 naar `main` (divider wordt F7 in v1.5.0; videomontage en storyboard blijven in `drafts/` als F8 en F9). De draft van `teach` (branch `teach-spanish-learning`) komt niet in deze repo. |
 | 2026-12-17 | AI-coding: Matt Pocock is de IBS-standaard; zijn skills en pstack worden gelinkt in de marketplace, niet gekopieerd. Spec Kit als link. `icm-architect` van Jake Van Clief wordt wel overgenomen, met bronvermelding. |
 | 2026-12-17 | Installeren gaat overal via de repolink als plugin-marketplace (Claude-app, Claude Code, Codex); geen release of zip nodig. |
+| 2026-12-25 | Council van Chase AI (F13) gelinkt in de marketplace, niet gekopieerd; op verzoek van de eigenaar direct op `main`. |

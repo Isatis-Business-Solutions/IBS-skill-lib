@@ -20,3 +20,4 @@ they stay current without work here.
 |---|---|---|---|
 | `mattpocock-skills` (IBS default for AI coding) | Matt Pocock | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT |
 | `pstack` | Lauren Tan (poteto) | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) | MIT |
+| `claudex-loop` (Council) | Chase AI | [chaseai-yt/council](https://github.com/chaseai-yt/council) | MIT |
