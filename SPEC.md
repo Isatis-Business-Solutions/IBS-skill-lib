@@ -303,7 +303,7 @@ Besloten (eigenaar, 2026-12-25):
 - **Los van F8 en F9** (`ibs-videomontage`, `ibs-storyboard`); misschien later samenvoegen.
 - **Losse skills per stap**, met de mappenstructuur en de tools erbij, direct te gebruiken.
 - **Geen repo's van anderen** als basis; gebouwd vanuit de video zelf.
-- **De originele video staat niet hier** (deze repo is openbaar), maar voorlopig in drie delen op de Drive van de eigenaar;
+- **De originele video staat niet hier** (deze repo is openbaar), maar voorlopig in drie delen op de Google Drive van de eigenaar;
   details in `docs/video-edit.md`. Een privérepo kan later nog.
 
 Opbouw: `video-edit` (start, werkmap, `tools/`), `video-rough-cut`, `video-storyboard`, `video-beats`, `video-sound`,
@@ -365,4 +365,4 @@ Geen eigen release; gaat mee in de eerstvolgende release.
 | 2026-12-17 | Alles van PR #5 naar `main` (divider wordt F7 in v1.5.0; videomontage en storyboard blijven in `drafts/` als F8 en F9). De draft van `teach` (branch `teach-spanish-learning`) komt niet in deze repo. |
 | 2026-12-17 | AI-coding: Matt Pocock is de IBS-standaard; zijn skills en pstack worden gelinkt in de marketplace, niet gekopieerd. Spec Kit als link. `icm-architect` van Jake Van Clief wordt wel overgenomen, met bronvermelding. |
 | 2026-12-17 | Installeren gaat overal via de repolink als plugin-marketplace (Claude-app, Claude Code, Codex); geen release of zip nodig. |
-| 2026-12-25 | F12: workflow van Chase AI nagebouwd als losse skills in `drafts/`, los van F8 en F9; bronvideo voorlopig in drie delen op de Drive van de eigenaar, niet in deze openbare repo. |
+| 2026-12-25 | F12: workflow van Chase AI nagebouwd als losse skills in `drafts/`, los van F8 en F9; bronvideo voorlopig in drie delen op de Google Drive van de eigenaar, niet in deze openbare repo. |

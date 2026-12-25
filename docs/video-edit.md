@@ -8,7 +8,7 @@ prompts, players en voorbeelden (2026-12-25). Het geluid zelf is niet beluisterd
 **Origineel bestand:** 4K (VP9) met het originele geluid (Opus), 871.478.434 bytes, SHA-256
 `20558730d751d70a851babbeb79761ffe65679b73113739a467fbd51f9187931`. Hoort niet in deze openbare repo.
 
-**Waar het staat (2026-12-25):** voorlopig op de Drive van de eigenaar, in drie opeenvolgende delen. Geknipt zonder opnieuw te
+**Waar het staat (2026-12-25):** voorlopig op de Google Drive van de eigenaar, in drie opeenvolgende delen. Geknipt zonder opnieuw te
 coderen, dus zonder kwaliteitsverlies; elk deel speelt los af.
 
 | Deel | Ongeveer | Bytes | SHA-256 |
