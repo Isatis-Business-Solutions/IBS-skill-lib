@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video edit</title>
+<style>
+:root{--bg:#171717;--panel:#212121;--line:#3a3a3a;--ink:#f3efe6;--dim:#aaa59b;--accent:#f9c852;--ok:#7fc98f;--bad:#ef8f7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.go{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:600}
+header{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{background:none;border-color:transparent;color:var(--dim)}
+.tab[aria-selected=true]{color:var(--ink);background:var(--panel);border-color:var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:7px;border:1px solid var(--dim)}
+.dot.approved{background:var(--ok);border-color:var(--ok)}.dot.stale{background:var(--bad);border-color:var(--bad)}
+#msg{margin-left:auto;color:var(--dim)}#msg.err{color:var(--bad)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,34%)}
+.view{min-height:0;display:flex;align-items:center;justify-content:center;background:#0d0d0d}
+video{max-width:100%;max-height:100%}
+aside{overflow:auto;border-left:1px solid var(--line);padding:8px}
+.row{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.row:hover{background:var(--panel)}.row.on{background:#33301f}
+.row.off .t{text-decoration:line-through;color:var(--dim)}
+.row .t{flex:1;overflow-wrap:anywhere}.row button{padding:1px 7px}
+.k{color:var(--dim);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.sp{flex:1}
+.warn{padding:7px 12px;background:#3a2620;color:#f6c3b5}
+.scroll{overflow-x:auto;border-top:1px solid var(--line);background:#111}
+.track{position:relative;height:110px}.track canvas{position:sticky;left:0;display:block}
+.seg{position:absolute;top:0;height:92px;background:#f9c85226;border:1px solid var(--accent);border-radius:4px}
+.seg.sel{background:#f9c85255}.seg.off{background:none;border:1px dashed var(--line)}
+.h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;touch-action:none}.h.l{left:-3px}.h.r{right:-3px}
+.beat{position:absolute;top:8px;height:58px;border-radius:4px;overflow:hidden;padding:3px 5px;font-size:12px;white-space:nowrap;text-align:left}
+.beat.graphic{border-top:3px solid var(--accent)}.beat.on{background:#4a4427}
+.head{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+.mark{position:absolute;top:72px;width:10px;height:10px;border-radius:50%;background:var(--bad);transform:translateX(-5px)}
+.mark.cue{background:#8fb7ef;top:90px;border-radius:2px}
+.cards{overflow:auto;flex:1;padding:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.stills{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px}
+.stills img{width:100%;max-height:340px;object-fit:contain;background:#0d0d0d;border-radius:4px;cursor:zoom-in}
+textarea{width:100%;background:#111;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical;min-height:36px;height:36px}
+.box{display:flex;gap:6px;align-items:center;flex:1;min-width:220px}.box button{white-space:nowrap}
+.note{border-left:3px solid var(--bad);padding:2px 8px;margin:3px 0;display:flex;gap:8px}
+.note.done{border-color:var(--ok);color:var(--dim)}.note span{flex:1;overflow-wrap:anywhere}.note button{padding:0 7px}
+h2{font-size:14px;margin:12px 0 6px}
+.empty{margin:auto;padding:40px;max-width:46ch;text-align:center;color:var(--dim)}
+dialog{background:#0d0d0d;border:0;padding:0;max-width:96vw}dialog img{max-width:96vw;max-height:94vh;display:block}dialog::backdrop{background:#000c}
+@media(max-width:760px){.stage{grid-template-columns:1fr;grid-template-rows:minmax(160px,1fr) 1fr}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><b id="name"></b><nav id="tabs" role="tablist"></nav><span id="msg" role="status"></span></header>
+<main id="main"></main>
+<dialog id="big"><img alt="Still, enlarged"></dialog>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const tc = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+// Builds elements; text always goes in as text, never as HTML.
+const el = (t, a = {}, ...c) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(a)) {
+    if (k.startsWith('on')) e[k] = v; else if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v;
+    else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...c.filter((x) => x != null)); return e;
+};
+const TABS = [['roughcut', 'Rough cut'], ['storyboard', 'Storyboard'], ['edit', 'Edit'], ['sound', 'Sound']];
+let S, tab, tick = null, zoom = 60, undo = [], drafts = {}, saving = null;
+
+const say = (t, err) => { $('#msg').textContent = t; $('#msg').className = err ? 'err' : ''; };
+async function post(action, v) {
+  const r = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) });
+  const j = await r.json();
+  if (!r.ok) { say(j.error, true); throw new Error(j.error); }
+  S = j; say('Saved');
+}
+async function refresh() {
+  if (saving) await saveCut();
+  const r = await fetch('/api/state'), j = await r.json();
+  if (!r.ok) return say(j.error, true);
+  S = j; say('');
+  tab ||= (TABS.find(([k]) => S.approvals[k] !== 'approved') || TABS[2])[0];
+  draw();
+}
+function tabs() {
+  $('#name').textContent = S.cfg.name;
+  const why = { open: 'Not approved yet', approved: 'Approved', stale: 'Changed since you approved it' };
+  $('#tabs').replaceChildren(...TABS.map(([k, n]) => el('button', { class: 'tab', role: 'tab', 'aria-selected': String(k === tab), title: why[S.approvals[k]],
+    onclick: () => { tab = k; draw(); } }, n, el('span', { class: 'dot ' + S.approvals[k] }))),
+  el('button', { class: 'tab', onclick: refresh, title: 'Load what Claude changed' }, '↻ Refresh'));
+  $('.approve')?.replaceWith(approveButton(tab)); // a trim makes the approval stale
+}
+function approveButton(k) {
+  const s = S.approvals[k], n = TABS.find((t) => t[0] === k)[1].toLowerCase();
+  return el('button', { class: 'approve' + (s === 'approved' ? '' : ' go'), onclick: async () => {
+    if (k === 'roughcut') await saveCut();
+    await post('approve', { stage: k, on: s !== 'approved' }); draw();
+    if (S.approvals[k] === 'approved') say('Approved. Tell Claude to go on.');
+  } }, s === 'approved' ? '✓ Approved (undo)' : `Approve ${n}${s === 'stale' ? ' again' : ''}`);
+}
+const empty = (t) => el('div', { class: 'empty' }, t);
+function noteBox(stage, where, key) {
+  const i = el('textarea', { placeholder: 'Leave a note for Claude', 'aria-label': 'Note for Claude' });
+  i.value = drafts[key] || ''; i.oninput = () => { drafts[key] = i.value; };
+  const send = async () => { if (!i.value.trim()) return; await post('note', { stage, text: i.value, ...where() }); delete drafts[key]; draw(); };
+  i.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  return el('div', { class: 'box' }, i, el('button', { onclick: send }, 'Add note'));
+}
+const noteList = (f, seek) => S.notes.filter(f).map((n) => el('div', { class: 'note' + (n.done ? ' done' : '') },
+  el('span', {}, n.time != null ? el('button', { onclick: () => seek(n.time) }, tc(n.time)) : null, ' ', n.text,
+    n.done && n.reply ? el('div', { class: 'k' }, 'Claude: ' + n.reply) : null),
+  el('button', { 'aria-label': 'Delete note', onclick: async () => { await post('deleteNote', { id: n.id }); draw(); } }, '×')));
+
+function draw() {
+  tick = null; tabs();
+  const old = $('video'), pos = old?.dataset.tab === tab ? old.currentTime : 0;
+  $('#main').replaceChildren(...{ roughcut: rough, storyboard: board, edit: () => edit('edit'), sound: () => edit('sound') }[tab]());
+  const v = $('video'); if (v) { v.dataset.tab = tab; if (pos) v.currentTime = pos; }
+}
+const toggle = (v) => v.paused ? v.play() : v.pause();
+document.addEventListener('keydown', (e) => {
+  const v = $('video'); if (!v || /TEXTAREA|INPUT/.test(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); e.target.blur?.(); toggle(v); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); v.currentTime += (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 1 / S.cfg.fps); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'z' && tab === 'roughcut' && undo.length) { e.preventDefault(); S.cut.segments = JSON.parse(undo.pop()); saveCut().then(draw); }
+});
+requestAnimationFrame(function loop() { tick?.(); requestAnimationFrame(loop); });
+
+// ---------- Rough cut: on the clock of the recording; playback jumps over what is cut ----------
+async function saveCut() {
+  clearTimeout(saving); saving = null; if (!S.cut) return;
+  const mine = S.cut.segments;
+  try { await post('cut', { segments: mine }); S.cut.segments = mine; } catch (e) { await refresh(); throw e; }
+}
+function rough() {
+  if (!S.cut) return [empty('No rough cut yet. Claude makes it after the transcript.')];
+  const segs = S.cut.segments, dur = S.cfg.duration;
+  let sel = null, now = null;
+  const v = el('video', { src: '/source.mp4?' + S.source, preload: 'auto', onclick: () => toggle(v) });
+  const cv = el('canvas', { height: 110 }), head = el('div', { class: 'head' }), list = el('aside');
+  const track = el('div', { class: 'track', style: `width:${dur * zoom}px` }, cv), scroll = el('div', { class: 'scroll' }, track);
+  const total = el('span', { class: 'k' }), clock = el('span', { class: 'k' });
+  const ui = new Map(); // segment → its block, row and button
+  const info = () => { total.textContent = `${tc(dur)} recorded → ${tc(segs.filter((s) => s.keep).reduce((t, s) => t + s.end - s.start, 0))} kept`; };
+  const remember = () => { undo.push(JSON.stringify(segs)); if (undo.length > 100) undo.shift(); };
+  const later = () => { info(); clearTimeout(saving); saving = setTimeout(() => saveCut().then(tabs, () => {}), 500); };
+  const place = (s) => {
+    const { box, row, btn } = ui.get(s), c = (s.keep ? '' : ' off');
+    box.style.left = s.start * zoom + 'px'; box.style.width = Math.max(2, (s.end - s.start) * zoom) + 'px';
+    box.className = 'seg' + c + (s === sel ? ' sel' : ''); row.className = 'row' + c + (s === sel ? ' on' : ''); btn.textContent = s.keep ? 'cut' : 'keep';
+  };
+  const pick = (s, go) => { const o = sel; sel = s; if (o) place(o); place(s); ui.get(s).row.scrollIntoView({ block: 'nearest' }); if (go) v.currentTime = s.start; };
+  const room = (i) => [Math.max(0, ...segs.slice(0, i).filter((x) => x.keep).map((x) => x.end)), Math.min(dur, ...segs.slice(i + 1).filter((x) => x.keep).map((x) => x.start))];
+  segs.forEach((s, i) => {
+    const handle = (side) => el('div', { class: 'h ' + side, onpointerdown: (e) => {
+      e.preventDefault(); e.stopPropagation(); remember(); pick(s);
+      const h = e.currentTarget, x0 = e.clientX, t0 = side === 'l' ? s.start : s.end, [lo, hi] = room(i);
+      h.setPointerCapture(e.pointerId);
+      h.onpointermove = (m) => {
+        const t = t0 + (m.clientX - x0) / zoom;
+        if (side === 'l') s.start = Math.min(Math.max(lo, t), s.end - 0.05); else s.end = Math.max(Math.min(hi, t), s.start + 0.05);
+        place(s);
+      };
+      h.onpointerup = h.onpointercancel = () => { h.onpointermove = h.onpointerup = h.onpointercancel = null; v.currentTime = side === 'l' ? s.start : Math.max(s.start, s.end - 0.6); later(); };
+    } });
+    const btn = el('button', { onclick: (e) => {
+      e.stopPropagation(); const [lo, hi] = room(i), a = Math.max(lo, s.start), b = Math.min(hi, s.end);
+      if (!s.keep && b - a < 0.05) return say('No room between the neighbours; trim them first', true);
+      remember(); if (!s.keep) { s.start = a; s.end = b; } s.keep = !s.keep; place(s); later();
+    } });
+    const row = el('div', { tabindex: 0, onclick: () => pick(s, true), onkeydown: (e) => { if (e.key === 'Enter' && e.target === row) pick(s, true); } },
+      el('span', { class: 'k' }, tc(s.start)), el('span', { class: 't' }, s.text, s.reason ? el('span', { class: 'k' }, ' · ' + s.reason) : null), btn);
+    ui.set(s, { box: el('div', { title: s.text }, handle('l'), handle('r')), row, btn }); place(s);
+    track.append(ui.get(s).box); list.append(row);
+  });
+  track.append(head);
+  track.onpointerdown = (e) => { const t = (e.clientX - track.getBoundingClientRect().left) / zoom; v.currentTime = t; const s = segs.find((x) => t >= x.start && t <= x.end); if (s) pick(s); };
+  const wave = () => {
+    const w = cv.width = scroll.clientWidth, c = cv.getContext('2d'), x0 = scroll.scrollLeft; c.fillStyle = '#8a8577';
+    for (let x = 0; x < w; x++) {
+      const a = Math.floor((x0 + x) / zoom * 100), b = Math.max(a + 1, Math.floor((x0 + x + 1) / zoom * 100)); let m = 0;
+      for (let i = a; i < b; i++) m = Math.max(m, S.peaks[i] || 0);
+      const h = m / 100 * 84; c.fillRect(x, 46 - h / 2, 1, Math.max(1, h));
+    }
+  };
+  scroll.onscroll = wave; window.onresize = wave; setTimeout(wave); info();
+  tick = () => {
+    const t = v.currentTime, x = t * zoom;
+    head.style.left = x + 'px'; clock.textContent = tc(t);
+    if (v.paused || v.seeking) return;
+    const at = segs.find((s) => s.keep && t >= s.start - 0.01 && t < s.end - 0.01);
+    if (!at) { const n = segs.find((s) => s.keep && s.start >= t - 0.01); if (n) v.currentTime = n.start; else v.pause(); }
+    else if (at !== now) { now = at; pick(at); }
+    if (x < scroll.scrollLeft || x > scroll.scrollLeft + scroll.clientWidth - 60) scroll.scrollLeft = x - 80;
+  };
+  const slider = el('input', { type: 'range', min: 10, max: 300, value: zoom, 'aria-label': 'Zoom', oninput: () => {
+    zoom = +slider.value; track.style.width = dur * zoom + 'px'; segs.forEach(place); scroll.scrollLeft = v.currentTime * zoom - scroll.clientWidth / 2; wave(); } });
+  return [el('div', { class: 'stage' }, el('div', { class: 'view' }, v), list), scroll,
+    el('div', { class: 'bar' }, el('button', { onclick: () => toggle(v) }, '▶ / ❚❚'), clock, total, slider, noteBox('roughcut', () => ({ time: v.currentTime }), 'r'), approveButton('roughcut')),
+    el('div', { style: 'max-height:120px;overflow:auto;padding:0 12px' }, ...noteList((n) => n.stage === 'roughcut', (t) => { v.currentTime = t; }))];
+}
+
+// ---------- Storyboard ----------
+function board() {
+  if (!S.beats?.length) return [empty('No storyboard yet. Claude writes it from your words.')];
+  const enlarge = (e) => { $('#big img').src = e.target.src; $('#big').showModal(); };
+  return [el('div', { class: 'cards' }, ...S.beats.map((b, i) => el('section', { class: 'card' },
+    el('div', {}, el('b', {}, `${i + 1}. ${b.id}`), el('span', { class: 'k' }, `  ${tc(b.start)} · ${b.duration.toFixed(1)}s · ${b.kind}`)),
+    el('div', { class: 'stills' }, ...b.stills.map((f) => el('img', { src: '/storyboard/' + f, alt: `Still of ${b.id}`, loading: 'lazy', onclick: enlarge }))),
+    el('div', {}, b.visual), el('div', { class: 'k' }, `“${b.text}”`),
+    ...noteList((n) => n.stage === 'storyboard' && n.beat === b.id), noteBox('storyboard', () => ({ beat: b.id }), 's' + b.id)))),
+  el('div', { class: 'bar' }, el('span', { class: 'k' }, `${S.beats.length} beats, ${tc(S.total)}${S.dropped.length ? ` · cut away: ${S.dropped.join(', ')}` : ''}`), el('span', { class: 'sp' }), approveButton('storyboard'))];
+}
+$('#big').onclick = () => $('#big').close();
+
+// ---------- Edit and sound: the joined beats ----------
+function edit(k) {
+  const lib = () => k === 'sound' ? library() : [];
+  if (!S.preview || !S.beats?.length) return [empty('No edit yet. Claude renders the beats once the rough cut and the storyboard are approved.'), ...lib()];
+  const T = S.total, pc = (t) => t / T * 100 + '%', ui = new Map(); let now = null;
+  const v = el('video', { src: '/preview.mp4?' + S.preview, preload: 'auto', onclick: () => toggle(v) }), go = (t) => { v.currentTime = t + 0.001; };
+  const at = () => S.beats.findLast((b) => v.currentTime >= b.start - 0.001) || S.beats[0];
+  const head = el('div', { class: 'head' }), clock = el('span', { class: 'k' }), side = el('aside');
+  const track = el('div', { class: 'track', style: `min-width:${S.beats.length * 34}px`, onclick: (e) => { if (e.target === track) go((e.clientX - track.getBoundingClientRect().left) / track.clientWidth * T); } });
+  for (const b of S.beats) {
+    const box = el('button', { class: 'beat ' + b.kind, style: `left:${pc(b.start)};width:calc(${pc(b.duration)} - 2px)`, title: b.text, onclick: () => go(b.start) }, b.id);
+    const row = el('div', { class: 'row', tabindex: 0, onclick: () => go(b.start), onkeydown: (e) => { if (e.key === 'Enter') go(b.start); } }, el('span', { class: 'k' }, tc(b.start)), el('span', { class: 't' }, el('b', {}, b.id + ' '), b.text));
+    ui.set(b, [box, row]); track.append(box);
+  }
+  const cues = S.cues || [];
+  track.append(...S.notes.filter((n) => n.stage === k && n.time != null && !n.done).map((n) => el('div', { class: 'mark', style: `left:${pc(n.time)}`, title: n.text })),
+    ...cues.filter((c) => c.time != null && c.enabled !== false).map((c) => el('div', { class: 'mark cue', style: `left:${pc(c.time)}`, title: c.file })), head);
+  const notes = noteList((n) => n.stage === k, go); if (notes.length) side.append(el('h2', {}, 'Notes'), ...notes);
+  if (k === 'sound') side.append(el('h2', {}, 'Sounds in this video'), ...(cues.length ? cues.map((c) => el('div', { class: 'row' + (c.enabled === false ? ' off' : ''), onclick: () => c.time != null && go(Math.max(0, c.time - 0.7)) },
+    el('span', { class: 'k' }, c.time != null ? tc(c.time) : '–'), el('span', { class: 't' }, c.file.split('/').pop(), el('span', { class: 'k' }, ` ${c.why || ''}${c.problem ? ` (${c.problem})` : ''}`)),
+    el('button', { onclick: async (e) => { e.stopPropagation(); await post('cue', { id: c.id, enabled: c.enabled === false }); draw(); say('You hear this after Claude mixes the preview again'); } }, c.enabled === false ? 'on' : 'off'))) : [el('p', { class: 'k' }, 'None yet.')]));
+  side.append(el('h2', {}, 'Beats'), ...S.beats.map((b) => ui.get(b)[1]));
+  tick = () => {
+    head.style.left = pc(v.currentTime); clock.textContent = `${tc(v.currentTime)} / ${tc(T)}`;
+    const b = at(); if (b === now) return;
+    if (now) ui.get(now).forEach((x) => x.classList.remove('on')); now = b; ui.get(b).forEach((x) => x.classList.add('on'));
+  };
+  return [S.problem[k] ? el('div', { class: 'warn' }, `Not up to date: ${S.problem[k]}.`) : '', el('div', { class: 'stage' }, el('div', { class: 'view' }, v), side), el('div', { class: 'scroll' }, track),
+    el('div', { class: 'bar' }, el('button', { onclick: () => toggle(v) }, '▶ / ❚❚'), clock, noteBox(k, () => ({ time: v.currentTime, beat: at().id }), k), approveButton(k)), ...lib()];
+}
+const player = new Audio();
+function library() {
+  if (!S.sounds.length) return [];
+  const vote = (f, k) => async (e) => {
+    e.stopPropagation(); const y = $('details').scrollTop;
+    await post('library', { file: f, keep: S.library[f]?.keep === k ? null : k });
+    draw(); $('details').open = true; $('details').scrollTop = y;
+  };
+  return [el('details', { style: 'max-height:40vh;overflow:auto;border-top:1px solid var(--line);padding:8px 12px' },
+    el('summary', {}, `Sound library: ${S.sounds.filter((f) => S.library[f]?.keep).length} kept, ${S.sounds.filter((f) => !S.library[f]).length} to judge`),
+    ...S.sounds.map((f) => { const l = S.library[f]; return el('div', { class: 'row' + (l && !l.keep ? ' off' : ''), onclick: () => { player.src = '/' + f.split('/').map(encodeURIComponent).join('/'); player.play(); } },
+      el('button', { 'aria-label': 'Play ' + f }, '▶'), el('span', { class: 't' }, f.replace(/^sounds\//, '')), el('button', { class: l?.keep ? 'go' : '', onclick: vote(f, true) }, 'keep'), el('button', { onclick: vote(f, false) }, 'drop')); }))];
+}
+refresh();
+</script>
+</body>
+</html>

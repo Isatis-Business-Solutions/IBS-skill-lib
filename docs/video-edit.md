@@ -1,0 +1,43 @@
+# video-edit: analyse van de bronvideo en keuzes
+
+Achtergrond voor beheerders; hoort niet bij de skills zelf.
+
+**Bron:** Chase AI, [video over monteren met Claude Code](https://www.youtube.com/watch?v=EYzW3slyG24), ruim 20 minuten.
+**Basis van deze analyse:** het volledige automatische transcript en de beschrijving (2026-12-25). De beelden zelf zijn nog
+niet bekeken: het videobestand was nog niet te downloaden. Hoe zijn player en storyboard er precies uitzien, is dus afgeleid
+uit wat hij erover vertelt. **Nog doen zodra het bestand er is:** de schermbeelden bekijken en dit document aanvullen.
+
+## De kern
+
+De eerste montage is nooit de laatste. Wie Claude in één keer een kant-en-klare video laat maken, betaalt elke correctie met een
+volledige nieuwe render. Daarom losse stappen, waarin je elke keuze maakt op het moment dat hij het goedkoopst is.
+
+## De workflow, stap voor stap
+
+| Tijd | Stap | Wat er gebeurt | Bij ons |
+|---|---|---|---|
+| 1:15 | Eerste valkuil | Alles in één opdracht willen | regel in `video-edit` |
+| 2:27 | Overzicht en tools | HyperFrames (graphics uit code), faster-whisper (transcript met tijd per woord), Playwright (schermafbeeldingen ter controle), FFmpeg (knippen en samenvoegen) | `doctor.mjs`, `package.json`, `requirements.txt` |
+| 4:33 | 1. Opzet | Eén hoofdmap met submappen voor ruwe opnames, referenties, b-roll en eindresultaten. Opdracht: waar de opname staat, welke referenties, welke sfeer; vraag om een rough cut en tegelijk een storyboard dat aan de woorden hangt, en render niets voor beide zijn goedgekeurd | `video-edit`, `init.mjs`, `ingest.mjs` |
+| 6:32 | 2. Rough cut | Alleen timing en geluid. Claude haalt stiltes en stopwoorden weg; jij trimt zelf in een player in het browserpaneel. Claude knipt soms te krap. Controleer lipsync; een klap vooraf helpt bij een losse microfoon | `video-rough-cut`, `roughcut.mjs`, `sync.py`, player |
+| 8:34 | 3. Storyboard | Tegelijk met stap 2. Het transcript wordt opgedeeld in beats, elk met tijd, beschrijving en een paar stilstaande beelden. Zijn voorbeeld: 53 beats in 10 minuten. Hier stuur je het beeld bij, per beat | `video-storyboard`, `stills.mjs` |
+| 10:44 | 4. Montage en notities | Elke beat is een eigen clip, dus een wijziging rendert alleen die beat. Een nieuwe subagent die niet heeft meegebouwd controleert de frames. Daarna een player met tijdlijn, transcript en notities op de seconde. Vaktermen of de HyperFrames-catalogus helpen bij het uitleggen | `video-beats`, `render-beats.mjs`, `frames.mjs` |
+| 14:56 | 5. Geluid | Zelfgemaakte effecten van AI klinken slecht; gebruik een bestaande bibliotheek (hij noemt Earshot) en kies zelf 10 tot 15 geluiden door te luisteren | `video-sound`, `mix.mjs` |
+| 16:28 | 6. Eindrender | Laat Claude eerst de hardware bekijken, anders rendert hij soms op de processor terwijl er een snelle videokaart is | `video-render`, `final.mjs --probe` |
+| 17:41 | Template | Sla een geslaagde stijl op als template en verbeter die na elke video. Meerdere hooks op één romp geven snel varianten | `video-template` |
+
+## Wat we toevoegen of anders doen
+
+- **Beats, animaties en geluiden hangen aan woorden, niet aan seconden.** Hij noemt het als wens in zijn opdracht; bij ons
+  dwingt de code het af.
+- **Goedkeuring hoort bij de inhoud.** Verandert de inhoud, dan vervalt de goedkeuring. De render weigert zonder goedkeuring.
+- **Hele frames.** Beeld en geluid worden op het frame geknipt, zodat losse clips niet uit de pas lopen.
+- **De player is van onszelf.** Zijn player, skill en templates verkoopt hij via zijn community; daar hebben we niets van gebruikt.
+- **Earshot wordt niet meegeleverd.** De skill laat eerst de licentie controleren.
+- **Niet overgenomen:** dezelfde video in andere kleuren plaatsen om het filter voor dubbele content van Instagram te
+  omzeilen. Dat past niet bij een zakelijk account. Varianten met een andere hook kunnen wel.
+
+## Verschil met F8 en F9
+
+`ibs-videomontage` monteert losse beelden met een vaste IBS-signature; `ibs-storyboard` plant een video die nog gemaakt moet
+worden. `video-edit` begint bij een opname waarin iemand praat, en hangt alles aan de gesproken woorden.

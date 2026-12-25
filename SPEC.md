@@ -21,6 +21,7 @@ release.
 | v1.4.0 | F6 point-cloud-landschap in `ibs-huisstijl`; F4 + F5 `ibs-stockbeeld`: hedendaags modern, één Y2K-object, het beeld draagt de hook, mensen en techniek mogen (niet verplicht), één gedurfde ingreep | op `main` |
 | v1.5.0 | F7 divider met het IBS-merkteken in het midden; F10 `icm-architect` (overgenomen van Jake Van Clief); F11 aanbevolen bibliotheken voor AI-coding (Matt Pocock als IBS-standaard) | op `main` |
 | later | F8 `ibs-videomontage` + F9 `ibs-storyboard` | in bouw (`drafts/`), testen |
+| later | F12 `video-edit` en zes stap-skills | in bouw (`drafts/`), verkenning op een losse branch |
 
 Versienummers: nieuwe skill of nieuwe functie = minor (1.x.0), alleen reparaties = patch (1.1.x), iets dat
 bestaand gebruik breekt (bijv. een skill hernoemen) = major (2.0.0).
@@ -291,6 +292,32 @@ drie de plugins vanuit de marketplace (Codex leest `.claude-plugin/marketplace.j
 
 De README zegt nu: kopieer de link, plak hem in je AI en laat de plugin installeren. Geen release of zip nodig.
 
+### F12. Opnames monteren in zes stappen (`video-edit` en stap-skills)
+
+**Status:** in bouw (`drafts/video-*`), verkenning op een losse branch. **Release:** nog niet gepland.
+
+Van ruwe opname van een spreker naar een afgewerkte video, nagebouwd naar de workflow uit de video "Claude Code
+video editing" van Chase AI. Analyse, bron en wat we anders doen: `docs/video-edit.md`.
+
+Besloten (eigenaar, 2026-12-25):
+- **Los van F8 en F9** (`ibs-videomontage`, `ibs-storyboard`); misschien later samenvoegen.
+- **Losse skills per stap**, met de mappenstructuur en de tools erbij, direct te gebruiken.
+- **Geen repo's van anderen** als basis; gebouwd vanuit de video zelf.
+- **De originele video komt in een privérepo** onder het persoonlijke account van de eigenaar, niet hier: deze repo is openbaar.
+
+Opbouw: `video-edit` (start, werkmap, `tools/`), `video-rough-cut`, `video-storyboard`, `video-beats`, `video-sound`,
+`video-render`, `video-template`. Algemeen bruikbaar, dus zonder `ibs-`; voor IBS laden ze `ibs-huisstijl` en `ibs-schrijfstijl`.
+
+Getest (2026-12-25), met een gemaakte testopname (testbeeld en pieptonen op bekende tijden):
+- De hele keten van `ingest` tot `final`, 720p en een 4K-render van één korte beat; aantal frames klopt exact, -14 LUFS.
+- Losse microfoon gesynchroniseerd (0,4 s verschil goed gevonden).
+- Eén beat gewijzigd: alleen die beat rendert. Een trim in beat 1: alleen beat 1 rendert, de animatie in beat 2 blijft op het woord.
+- Player in de browser: trimmen, notities, goedkeuren, geluiden kiezen, afspelen over de knippen heen.
+- Goedkeuring vervalt na een wijziging; een verouderde preview kan niet worden goedgekeurd.
+
+Nog niet getest: `transcribe.py` (het spraakmodel is in de cloudomgeving niet te downloaden), een echte opname met een
+spreker, videokaart-encoders, Windows en macOS, en de skills zelf in 3 headless runs.
+
 ## Ontwikkeling (onder de motorkap)
 
 Geen eigen release; gaat mee in de eerstvolgende release.
@@ -336,3 +363,4 @@ Geen eigen release; gaat mee in de eerstvolgende release.
 | 2026-12-17 | Alles van PR #5 naar `main` (divider wordt F7 in v1.5.0; videomontage en storyboard blijven in `drafts/` als F8 en F9). De draft van `teach` (branch `teach-spanish-learning`) komt niet in deze repo. |
 | 2026-12-17 | AI-coding: Matt Pocock is de IBS-standaard; zijn skills en pstack worden gelinkt in de marketplace, niet gekopieerd. Spec Kit als link. `icm-architect` van Jake Van Clief wordt wel overgenomen, met bronvermelding. |
 | 2026-12-17 | Installeren gaat overal via de repolink als plugin-marketplace (Claude-app, Claude Code, Codex); geen release of zip nodig. |
+| 2026-12-25 | F12: workflow van Chase AI nagebouwd als losse skills in `drafts/`, los van F8 en F9; bronvideo in een privérepo van de eigenaar, niet in deze openbare repo. |
